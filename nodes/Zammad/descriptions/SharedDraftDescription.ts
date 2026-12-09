@@ -11,13 +11,13 @@ export const sharedDraftOperations: INodeProperties[] = [
             {
                 name: 'Save Shared Draft',
                 value: 'save',
-                description: 'Create or replace the shared draft on an existing ticket',
+                description: 'Save the message in the ticket’s Shared Draft area',
                 action: 'Save a shared draft',
             },
             {
                 name: 'Send Shared Draft',
                 value: 'send',
-                description: 'Publish the saved article and apply the draft’s ticket changes',
+                description: 'Publish the saved draft as a public article',
                 action: 'Send a shared draft',
             },
         ],
@@ -28,22 +28,13 @@ export const sharedDraftOperations: INodeProperties[] = [
 const saveDraft = { resource: ['sharedDraft'], operation: ['save'] };
 const saveDraftWithFields = { ...saveDraft, '@version': [1.1], draftInputMode: ['fields'] };
 
-const draftJsonFields: INodeProperties[] = [
-    {
-        displayName: 'New Article (JSON)',
-        name: 'newArticle',
-        type: 'json',
-        default: '{\n  "type": "note",\n  "body": "",\n  "content_type": "text/plain",\n  "internal": true\n}',
-        description: 'Zammad article fields for the draft, such as body, type, content_type, internal, and email recipients',
-    },
-    {
-        displayName: 'Ticket Attributes (JSON)',
-        name: 'ticketAttributes',
-        type: 'json',
-        default: '{}',
-        description: 'Ticket changes to save in the draft, such as state_id or owner_id',
-    },
-];
+const draftArticleJson: INodeProperties = {
+    displayName: 'New Article (JSON)',
+    name: 'newArticle',
+    type: 'json',
+    default: '{\n  "type": "note",\n  "body": "",\n  "content_type": "text/plain",\n  "internal": true\n}',
+    description: 'Zammad article fields to store in the draft, such as body, type, content_type, and email recipients',
+};
 
 export const sharedDraftFields: INodeProperties[] = [
     {
@@ -100,6 +91,7 @@ export const sharedDraftFields: INodeProperties[] = [
                     { name: 'Note', value: 'note' },
                     { name: 'Phone', value: 'phone' },
                     { name: 'Web', value: 'web' },
+                    { name: 'WhatsApp', value: 'whatsapp message' },
                 ],
                 default: 'note',
             },
@@ -118,7 +110,7 @@ export const sharedDraftFields: INodeProperties[] = [
                 name: 'internal',
                 type: 'boolean',
                 default: true,
-                description: 'Whether the article is visible only to agents in Zammad',
+                description: 'Whether the draft opens as internal in Zammad’s editor. Send Shared Draft publishes it as public',
             },
             {
                 displayName: 'To',
@@ -137,34 +129,13 @@ export const sharedDraftFields: INodeProperties[] = [
         ],
     },
     {
-        displayName: 'Ticket Changes',
-        name: 'ticketChanges',
-        type: 'collection',
-        placeholder: 'Add Ticket Field',
-        default: {},
-        displayOptions: { show: saveDraftWithFields },
-        description: 'Ticket fields to apply when the draft is sent',
-        options: [
-            ['Group ID', 'group_id'],
-            ['Owner ID', 'owner_id'],
-            ['Priority ID', 'priority_id'],
-            ['State ID', 'state_id'],
-        ].map(([displayName, name]): INodeProperties => ({
-            displayName,
-            name,
-            type: 'number',
-            typeOptions: { minValue: 1, numberPrecision: 0 },
-            default: 1,
-        })),
-    },
-    ...draftJsonFields.map((field) => ({
-        ...field,
+        ...draftArticleJson,
         displayOptions: { show: { ...saveDraft, '@version': [1] } },
-    })),
-    ...draftJsonFields.map((field) => ({
-        ...field,
+    },
+    {
+        ...draftArticleJson,
         displayOptions: { show: { ...saveDraft, '@version': [1.1], draftInputMode: ['json'] } },
-    })),
+    },
     {
         displayName: 'Upload Cache Form ID',
         name: 'formId',

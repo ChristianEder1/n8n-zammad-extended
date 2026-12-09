@@ -542,13 +542,8 @@ export class Zammad implements INodeType {
 
                     if (operation === 'save') {
                         let article: IDataObject;
-                        let ticketAttributes: IDataObject;
                         if (this.getNode().typeVersion === 1 || this.getNodeParameter('draftInputMode', i, 'fields') === 'json') {
                             article = parseJsonObject(this.getNodeParameter('newArticle', i, '{}'), 'New Article');
-                            ticketAttributes = parseJsonObject(
-                                this.getNodeParameter('ticketAttributes', i, '{}'),
-                                'Ticket Attributes',
-                            );
                         } else {
                             const fields = this.getNodeParameter('articleFields', i, {}) as IDataObject;
                             article = {
@@ -560,15 +555,12 @@ export class Zammad implements INodeType {
                             };
                             if (fields.to) article.to = fields.to;
                             if (fields.cc) article.cc = fields.cc;
-
-                            ticketAttributes = this.getNodeParameter('ticketChanges', i, {}) as IDataObject;
                         }
                         const formId = (this.getNodeParameter('formId', i, '') as string).trim() || randomString(32);
                         const result = await req('PUT', draftPath, {
                             body: {
                                 form_id: formId,
                                 new_article: Object.keys(article).length ? { ...article, ticket_id: ticketId } : article,
-                                ticket_attributes: ticketAttributes,
                             },
                         });
                         returnData.push({ json: result as IDataObject, pairedItem: { item: i } });
@@ -593,16 +585,18 @@ export class Zammad implements INodeType {
                         const formId = randomString(32);
                         await req('POST', `${draftPath}/import_attachments`, { body: { form_id: formId } });
                         delete article.attachments;
+                        delete article.sender_id;
 
                         // Zammad creates the article and consumes the draft in the same ticket update.
                         const updatedTicket = await req('PUT', ticketPath, {
                             body: {
-                                ...(draft.ticket_attributes as IDataObject),
                                 article: {
                                     ...article,
                                     type: article.type ?? article.articleType,
                                     content_type: article.content_type ?? article.contentType,
                                     in_reply_to: article.in_reply_to ?? article.inReplyTo,
+                                    internal: false,
+                                    sender: 'Agent',
                                     ticket_id: ticketId,
                                     form_id: formId,
                                     shared_draft_id: draftId,
