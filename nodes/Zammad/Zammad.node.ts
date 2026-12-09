@@ -187,7 +187,7 @@ export class Zammad implements INodeType {
         name: 'zammadExtended',
         icon: 'file:zammad.svg',
         group: ['transform'],
-        version: 1,
+        version: [1, 1.1],
         subtitle: '={{$parameter["operation"] + ": " + $parameter["resource"]}}',
         description:
             'Zammad Helpdesk – erweiterte Filter, Tickets, Artikel, Benutzer, Organisationen und Tags',
@@ -541,11 +541,28 @@ export class Zammad implements INodeType {
                     const draftPath = `${ticketPath}/shared_draft`;
 
                     if (operation === 'save') {
-                        const article = parseJsonObject(this.getNodeParameter('newArticle', i, '{}'), 'New Article');
-                        const ticketAttributes = parseJsonObject(
-                            this.getNodeParameter('ticketAttributes', i, '{}'),
-                            'Ticket Attributes',
-                        );
+                        let article: IDataObject;
+                        let ticketAttributes: IDataObject;
+                        if (this.getNode().typeVersion === 1 || this.getNodeParameter('draftInputMode', i, 'fields') === 'json') {
+                            article = parseJsonObject(this.getNodeParameter('newArticle', i, '{}'), 'New Article');
+                            ticketAttributes = parseJsonObject(
+                                this.getNodeParameter('ticketAttributes', i, '{}'),
+                                'Ticket Attributes',
+                            );
+                        } else {
+                            const fields = this.getNodeParameter('articleFields', i, {}) as IDataObject;
+                            article = {
+                                body: this.getNodeParameter('body', i, '') as string,
+                                subject: fields.subject ?? '',
+                                type: fields.type ?? 'note',
+                                content_type: fields.contentType ?? 'text/plain',
+                                internal: fields.internal ?? true,
+                            };
+                            if (fields.to) article.to = fields.to;
+                            if (fields.cc) article.cc = fields.cc;
+
+                            ticketAttributes = this.getNodeParameter('ticketChanges', i, {}) as IDataObject;
+                        }
                         const formId = (this.getNodeParameter('formId', i, '') as string).trim() || randomString(32);
                         const result = await req('PUT', draftPath, {
                             body: {
