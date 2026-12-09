@@ -72,6 +72,14 @@ export const articleFields: INodeProperties[] = [
                     { name: 'E-Mail', value: 'email' },
                     { name: 'Telefon', value: 'phone' },
                     { name: 'Web', value: 'web' },
+                    { name: 'Chat', value: 'chat' },
+                    { name: 'Fax', value: 'fax' },
+                    { name: 'SMS', value: 'sms' },
+                    {
+                        name: 'WhatsApp',
+                        value: 'whatsapp message',
+                        description: 'Für Tickets mit einer aktiven WhatsApp-Konversation in Zammad',
+                    },
                 ],
                 default: 'note',
             },
@@ -90,7 +98,7 @@ export const articleFields: INodeProperties[] = [
                 name: 'internal',
                 type: 'boolean',
                 default: false,
-                description: 'Wenn aktiv, ist der Artikel nur für Agenten sichtbar',
+                description: 'Ob nur Agenten den Artikel in Zammad sehen können. E-Mails können trotzdem versendet werden.',
             },
             {
                 displayName: 'An (To)',
