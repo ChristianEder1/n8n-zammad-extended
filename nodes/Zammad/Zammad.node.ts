@@ -264,7 +264,7 @@ export class Zammad implements INodeType {
         ],
         properties: [
             {
-                displayName: 'Authentifizierung',
+                displayName: 'Authentication',
                 name: 'authentication',
                 type: 'options',
                 noDataExpression: true,

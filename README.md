@@ -2,7 +2,7 @@
 
 ## Authentication
 
-Choose a credential type in **Authentifizierung** on the **Zammad Extended** node.
+Choose a credential type in **Authentication** on the **Zammad Extended** node.
 
 - **Zammad API** uses this package's API token credential. Existing workflows keep using this option by default.
 - **Zammad Token Auth API** reuses the built-in n8n Zammad access token credential.
